@@ -1,0 +1,112 @@
+# The architecture test's checks for tehas-billet: scope and counts
+# (tehas-standard v3, repository conventions section 4). scripts/architecture.py
+# reads them.
+#
+# Each max is a ratchet: it may only fall, and the pull request that lowers
+# a count lowers its max. A max above 0, or a changed scope, says why.
+
+version = 1
+method = "tehas-standard v3, coding.md and repository.md section 4, the line followed"
+
+# R11: the host's kit. The billet's pages are Solid 2 islands rendered by
+# the Effect server, not the tehas kit.
+
+[[check]]
+id = "kit-solid-import"
+rule = "R11"
+what = "v3 R11: Solid is imported only by a page's drawing files (*.render.*)"
+pattern = '''(from|import)\s*\(?\s*["'](solid-js|@solidjs/web)(/[^"']*)?["']|(from|import)\s*\(?\s*["'][^"']*/solid[^/"']*\.js["']'''
+files = ["packages/web/src/**"]
+allowed = ["packages/web/src/**/*.render.ts", "packages/web/src/**/*.render.tsx", "packages/web/src/**/*.render.js"]
+comment = "//"
+max = 7
+why = "7, the billet's own stack: its pages are Solid 2 islands rendered by the Effect server (.tehas/stack.md, Frameworks), not the tehas kit's island(), so Solid is imported where the page is built: atom.ts (1), islands.tsx (2), main.tsx (1), pages.tsx (2), server.tsx (1). No file is a *.render.* drawing file yet. It falls as the islands move to the kit's split (model, island, render), or stays as a written departure if the billet keeps its own stack; that is a decision for the owner."
+
+[[check]]
+id = "kit-copy"
+rule = "R11"
+what = "v3 R11: no copy of Solid or the kit: no import of a local solid*.js or kit file"
+pattern = '''(from|import)\s*\(?\s*["'][^"']*/(solid[^/"']*\.js|kit(\.css|\.js|/[^"']*))["']|@import\s+(url\()?["']?[^"')]*kit\.css'''
+files = ["packages/**"]
+max = 0
+
+[[check]]
+id = "kit-own-fetch"
+rule = "R11"
+what = "v3 R11: no fetch in the page's island and drawing files; data comes through the typed client"
+pattern = '\bfetch\s*\('
+files = ["packages/web/src/**"]
+comment = "//"
+max = 0
+
+[[check]]
+id = "kit-raw-html"
+rule = "R11"
+what = "v3 R11: no innerHTML, outerHTML, insertAdjacentHTML or document.write"
+pattern = '\b(innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b'
+files = ["packages/web/src/**", "packages/server/src/**"]
+comment = "//"
+max = 0
+
+[[check]]
+id = "vendor-unlisted"
+rule = "R11"
+what = "v3 R11: no import from a vendor folder; the billet vendors no library, its packages come by lockfile"
+pattern = '''(from|import)\s*\(?\s*["'][^"']*/vendor/'''
+files = ["packages/**"]
+max = 0
+
+# R12: typed sources.
+
+[[check]]
+id = "ts-strict"
+rule = "R12"
+what = "v3 R12: TypeScript strict is never switched off"
+pattern = '''["']?(strict|noImplicitAny|strictNullChecks|noUncheckedIndexedAccess)["']?\s*:\s*false'''
+files = ["tsconfig*.json", "packages/**/tsconfig*.json", "packages/**/*.ts", "packages/**/*.tsx"]
+max = 0
+
+[[check]]
+id = "ts-escape"
+rule = "R12"
+what = "v3 R12: no TypeScript escape hatch (@ts-ignore, @ts-nocheck, @ts-expect-error, any, {*})"
+pattern = '@ts-(ignore|nocheck|expect-error)|:\s*any\b|\bas\s+any\b|<any>|\{\*\}'
+files = ["packages/**/*.ts", "packages/**/*.tsx", "test/**/*.mjs", "vitest.config.ts"]
+max = 0
+
+[[check]]
+id = "rs-escape"
+rule = "R12"
+what = "v3 R12: no lint is switched off in Rust"
+pattern = '#!?\[allow\('
+files = ["crates/**/*.rs"]
+comment = "//"
+max = 0
+
+[[check]]
+id = "py-escape"
+rule = "R12"
+what = "v3 R12: no Python escape hatch (# type: ignore, Any); the only Python here is the vendored architecture script"
+pattern = '''#\s*type:\s*ignore|\btyping\.Any\b|from\s+typing\s+import\s+[^\n]*\bAny\b'''
+files = ["**/*.py"]
+max = 0
+
+[[check]]
+id = "sh-escape"
+rule = "R12"
+what = "v3 R12: no shellcheck disable in the scripts"
+pattern = '#\s*shellcheck\s+disable'
+files = ["scripts/*.sh", "test/*.sh"]
+max = 0
+
+# R13: pure models.
+
+[[check]]
+id = "model-pure"
+rule = "R13"
+what = "v3 R13: a page's model reads no DOM, network, clock or storage and imports no Solid"
+pattern = '''\b(document|window|localStorage)\b|\bfetch\s*\(|Date\.now|new Date\(\)|from\s*["'](solid-js|@solidjs/web)["']'''
+files = ["packages/web/src/**/*.model.ts", "packages/web/src/**/*.model.js", "packages/web/src/islands.tsx"]
+comment = "//"
+max = 2
+why = "2, the two Solid imports of packages/web/src/islands.tsx: the billet has no *.model file yet, and each island's logic (wordsLabel, the form's trimming) lives in the component beside its drawing. The file is counted so the check counts something. Falls to 0 when the logic moves to a pure islands.model.ts and islands.tsx leaves the scope."
