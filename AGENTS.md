@@ -1,5 +1,11 @@
 # AGENTS.md
 
+This repository follows tehas-standard v3 (`.tehas/tehas.toml`):
+https://github.com/tehas-app/tehas-standard/tree/v3/v3, the v3 line,
+followed: each run of `scripts/architecture.py` resolves its latest
+stamp. Following it is not conformance: no grade has been made, and the
+counts above 0 in `.tehas/architecture.toml` say where the billet departs.
+
 This is a billet: a small, complete web app that shows each layer of the stack
 once. A new project starts as a copy of this repository. It is not a framework,
 so nothing here is a library to extend. Models copy what they see, which makes

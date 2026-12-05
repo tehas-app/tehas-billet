@@ -66,6 +66,9 @@ at start. Each file holds one statement, and the start stops on a file with two.
   Playwright.
 - `migrations/`: the schema. `crates/example/`: the Rust crate.
 - `scripts/`: setup and gates. `test/billet_test.sh`: the shape of the billet.
+- `.tehas/tehas.toml`: the tehas-standard this repository follows.
+  `.tehas/architecture.toml`: its architecture checks, which
+  `scripts/architecture.py`, vendored from the standard, runs.
 - `preview/Dockerfile`: one container with the server, the page and SQLite.
 
 ## How to
