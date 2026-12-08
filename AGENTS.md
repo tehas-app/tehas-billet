@@ -1,7 +1,7 @@
 # AGENTS.md
 
-This repository follows tehas-standard v3 (`.tehas/tehas.toml`):
-https://github.com/tehas-app/tehas-standard/tree/v3/v3, the v3 line,
+This repository follows tehas-standard std4 (`.tehas/tehas.toml`):
+https://github.com/tehas-app/tehas-standard/tree/std4/std4, the std4 line,
 followed: each run of `scripts/architecture.py` resolves its latest
 stamp. Following it is not conformance: no grade has been made, and the
 counts above 0 in `.tehas/architecture.toml` say where the billet departs.
