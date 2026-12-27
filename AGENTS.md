@@ -52,6 +52,14 @@ above live there.
 - No secrets, gates are not edited by cycles, nothing merges on its own.
 - Nothing under `.pi/` is written by a cycle: a person adds those files.
 
+## Front end
+
+Before you change a page or a view, and again in review, read the
+[Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) 1.x
+guides for the features you touch. Use existing code first, then what the
+browser has natively. It is coding rule R16 of tehas-standard, which has the details.
+Run its tool at an exact version, with `DISABLE_TELEMETRY=1`.
+
 ## How to verify
 
 Quote the output of what you ran.
