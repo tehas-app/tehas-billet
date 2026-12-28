@@ -39,6 +39,9 @@ jobs:
           echo "$RUNNER_TEMP/shellcheck-v$SHELLCHECK_VERSION" >> "$GITHUB_PATH"
       - name: scripts/worktree-setup.sh
         run: scripts/worktree-setup.sh
+      - name: the browser for the page tests
+        # At the version package-lock.json pins; the runner's image has none.
+        run: npx --no-install playwright install --only-shell chromium
       - name: scripts/verify.sh
         run: scripts/verify.sh
       - name: test/billet_test.sh
