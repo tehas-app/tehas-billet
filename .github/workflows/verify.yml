@@ -15,6 +15,10 @@ jobs:
     env:
       NODE_VERSION: 22.22.1
       NODE_SHA256: 9a6bc82f9b491279147219f6a18add1e18424dce90d41d2a5fcd69d4924ba3aa
+      # The runner is Ubuntu 26.04, which Playwright 1.55.1 does not know (README, Playwright).
+      PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
+      SHELLCHECK_VERSION: 0.11.0
+      SHELLCHECK_SHA256: 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -27,8 +31,19 @@ jobs:
           echo "$NODE_SHA256  $RUNNER_TEMP/node.tar.xz" | sha256sum -c -
           tar -xJf "$RUNNER_TEMP/node.tar.xz" -C "$RUNNER_TEMP/node" --strip-components=1
           echo "$RUNNER_TEMP/node/bin" >> "$GITHUB_PATH"
+      - name: shellcheck at the pinned version
+        # test/billet_test.sh runs it, and the runner's image has none.
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/shellcheck.tar.xz" \
+            "https://github.com/koalaman/shellcheck/releases/download/v$SHELLCHECK_VERSION/shellcheck-v$SHELLCHECK_VERSION.linux.x86_64.tar.xz"
+          echo "$SHELLCHECK_SHA256  $RUNNER_TEMP/shellcheck.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/shellcheck.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/shellcheck-v$SHELLCHECK_VERSION" >> "$GITHUB_PATH"
       - name: scripts/worktree-setup.sh
         run: scripts/worktree-setup.sh
+      - name: the browser for the page tests
+        # At the version package-lock.json pins; the runner's image has none.
+        run: npx --no-install playwright install --only-shell chromium
       - name: scripts/verify.sh
         run: scripts/verify.sh
       - name: test/billet_test.sh
