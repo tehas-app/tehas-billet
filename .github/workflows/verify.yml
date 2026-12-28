@@ -15,6 +15,8 @@ jobs:
     env:
       NODE_VERSION: 22.22.1
       NODE_SHA256: 9a6bc82f9b491279147219f6a18add1e18424dce90d41d2a5fcd69d4924ba3aa
+      # The runner is Ubuntu 26.04, which Playwright 1.55.1 does not know (README, Playwright).
+      PLAYWRIGHT_HOST_PLATFORM_OVERRIDE: ubuntu24.04-x64
       SHELLCHECK_VERSION: 0.11.0
       SHELLCHECK_SHA256: 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
     steps:
